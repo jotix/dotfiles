@@ -39,6 +39,7 @@ alias cdc='cd ~/Projects/dotfiles'
 
 ### filofem cd
 alias ffcd='cd ~/Projects/filofem'
+alias filofem='nu ~/Projects/filofem/filofem.nu'
 
 ### notes cd
 alias cdn='cd /mnt/data/Nextcloud/Notes'
