@@ -13,6 +13,19 @@
         done
     fi
 
+## udev rules  > /mnt/etc/udev/rules.d/99-jotix.rules
+
+    ### ATmega32U2
+    SUBSYSTEMS=="usb", ATTRS{idVendor}=="03eb", ATTRS{idProduct}=="2ff0", TAG+="uaccess"
+    ### XPrinter XP-58 ESC printer
+    SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="070b", MODE="0666"
+    ### Keycron Q1 HE keyboard
+    SUBSYSTEMS=="usb", ATTRS{idVendor}=="3434", ATTRS{idProduct}=="0b10", TAG+="uaccess"
+    ### LOGA Yaksa keyboard 342d:e4af
+    SUBSYSTEMS=="usb", ATTRS{idVendor}=="342d", ATTRS{idProduct}=="e4af", TAG+="uaccess"
+    ### usblp
+    KERNEL=="lp*", SUBSYSTEM=="usb", GROUP="lp", MODE="0660"
+
 ## dd iso file in USB device
 
     dd bs=4M if=path/to/archlinux-version-x86_64.iso of=/dev/disk/by-id/usb-My_flash_drive conv=fsync oflag=direct status=progress
