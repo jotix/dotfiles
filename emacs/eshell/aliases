@@ -1,0 +1,19 @@
+alias exa exa  --group-directories-first --header $*
+alias ls exa $*
+alias ll exa -hl $*
+alias la exa -ha $*
+alias l exa -hla $*
+
+alias ff find-file $1
+
+# gitroot
+alias gr cd (git-root)
+
+# filofem
+alias ffcd cd ~/Projects/filofem
+
+# notes
+alias notes cd ~/Nextcloud/notes
+
+# dotfiles
+alias cdc cd ~/Projects/arch-config

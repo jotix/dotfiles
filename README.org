@@ -1,0 +1,253 @@
+#+AUTHOR: jotix
+#+TITLE: JOTIX dotfiles repo
+#+DESCRIPTION: jotix's personal dotfiles.
+#+STARTUP: overview
+
+* Install Arch System
+
+#+begin_src sh
+pacman -S git
+git clone https://github.com/jotix/arch-install
+cd arch-install/.local/bin
+bash arch-install
+#+end_src
+    
+** dd iso file in USB device
+
+#+begin_src sh
+dd bs=4M if=path/to/archlinux-version-x86_64.iso of=/dev/disk/by-id/usb-My_flash_drive conv=fsync oflag=direct status=progress
+#+end_src
+    
+* greet configuration
+
+/etc/pam.d/greetd
+#+begin_src conf
+#%PAM-1.0
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+auth       optional     pam_kwallet5.so
+account    include      system-local-login
+session    include      system-local-login
+session    optional     pam_kwallet5.so auto_start force_run kwalletd=/usr/bin/ksecretd
+#+end_src
+
+* bluetooth stutering
+
+add to /etc/bluetooth/main.conf
+#+begin_src conf
+FastConnectable = true
+#+end_src
+for me works with changing the codec to SBC-XQ
+
+* Chrome printing
+
+enable the internal CUPS-IPP flag by navigating to chrome://flags/#cups-ipp-printing-backend, setting it to Enabled, and restarting the browser.
+
+* Network Printers
+
+Edit the Device URI in /etc/cups/printers.conf
+#+begin_src conf
+.
+.
+DeviceURI ...........
+.
+.
+#+end_src
+
+Restart cups
+#+begin_src 
+sudo systemctl restart cups
+#+end_src
+
+Impresora Brother HL-1212W connection
+#+begin_src conf
+ipp://192.168.1.48/ipp/port1
+#+end_src
+
+Impresora HPRT TP806L
+#+begin_src conf
+socket://192.168.0.2
+#+end_src
+    
+* Archiso on ESP
+
+As with Grml it is possible to use the Arch Linux ISO. To do this we need to copy the kernel vmlinuz-linux, the initramfs initramfs-linux.img, and the squashfs image airootfs.sfs from the ISO file to the EFI system partition.
+
+First download archlinux-YYYY.MM.DD-x86_64.iso.
+
+Next, create a directory for archiso in your ESP:
+#+begin_src 
+mkdir -p esp/EFI/archiso
+#+end_src
+    
+Extract the contents of the arch directory in there:
+#+begin_src sh
+bsdtar -v -x --no-same-permissions --strip-components 1 -f archlinux-YYYY.MM.DD-x86_64.iso -C esp/EFI/archiso arch
+#+end_src
+    
+In the last step, create a boot entry for the systemd-boot: In esp/loader/entries create a arch-rescue.conf file with the following content:
+
+esp/loader/entries/arch-rescue.conf
+#+begin_src conf
+title   Arch Linux (rescue system)
+linux   /EFI/archiso/boot/x86_64/vmlinuz-linux
+initrd  /EFI/archiso/boot/x86_64/initramfs-linux.img
+options archisobasedir=/EFI/archiso archisosearchfilename=/EFI/archiso/boot/x86_64/vmlinuz-linux
+#+end_src
+
+* GDM monitor configuration
+#+begin_src sh
+sudo mkdir -p /var/lib/gdm/.config && sudo cp /home/jotix/.config/monitors.xml /var/lib/gdm/.config/
+sudo chown gdm:gdm -R /var/lib/gdm/.config
+#+end_src
+
+* YouTube uBlock shorts filter
+#+begin_src  conf
+! Title: Hide YouTube Shorts
+! Description: Hide all traces of YouTube shorts videos on YouTube
+! Version: 1.8.0
+! Last modified: 2023-01-08 20:02
+! Expires: 2 weeks (update frequency)
+! Homepage: https://github.com/gijsdev/ublock-hide-yt-shorts
+! License: https://github.com/gijsdev/ublock-hide-yt-shorts/blob/master/LICENSE.md
+
+! Hide all videos containing the phrase "#shorts"
+youtube.com##ytd-grid-video-renderer:has(#video-title:has-text(#shorts))
+youtube.com##ytd-grid-video-renderer:has(#video-title:has-text(#Shorts))
+youtube.com##ytd-grid-video-renderer:has(#video-title:has-text(#short))
+youtube.com##ytd-grid-video-renderer:has(#video-title:has-text(#Short))
+
+! Hide all videos with the shorts indicator on the thumbnail
+youtube.com##ytd-grid-video-renderer:has([overlay-style="SHORTS"])
+youtube.com##ytd-rich-item-renderer:has([overlay-style="SHORTS"])
+youtube.com##ytd-video-renderer:has([overlay-style="SHORTS"])
+youtube.com##ytd-item-section-renderer.ytd-section-list-renderer[page-subtype="subscriptions"]:has(ytd-video-renderer:has([overlay-style="SHORTS"]))
+
+! Hide shorts button in sidebar
+youtube.com##ytd-guide-entry-renderer:has-text(Shorts)
+youtube.com##ytd-mini-guide-entry-renderer:has-text(Shorts)
+
+! Hide shorts section on homepage
+youtube.com##ytd-rich-section-renderer:has(#rich-shelf-header:has-text(Shorts))
+youtube.com##ytd-reel-shelf-renderer:has(.ytd-reel-shelf-renderer:has-text(Shorts))
+
+! Hide shorts tab on channel pages
+! Old style
+youtube.com##tp-yt-paper-tab:has(.tp-yt-paper-tab:has-text(Shorts))
+! New style (2023-10)
+youtube.com##yt-tab-shape:has-text(/^Shorts$/)
+
+! Hide shorts in video descriptions
+youtube.com##ytd-reel-shelf-renderer.ytd-structured-description-content-renderer:has-text("Shorts remixing this video")
+
+! Remove empty spaces in grid
+youtube.com##ytd-rich-grid-row,#contents.ytd-rich-grid-row:style(display: contents !important)
+
+
+!!! MOBILE !!!
+
+! Hide all videos in home feed containing the phrase "#shorts"
+m.youtube.com##ytm-rich-item-renderer:has(#video-title:has-text(#shorts))
+m.youtube.com##ytm-rich-item-renderer:has(#video-title:has-text(#Shorts))
+m.youtube.com##ytm-rich-item-renderer:has(#video-title:has-text(#short))
+m.youtube.com##ytm-rich-item-renderer:has(#video-title:has-text(#Short))
+
+! Hide all videos in subscription feed containing the phrase "#shorts"
+m.youtube.com##ytm-item-section-renderer:has(#video-title:has-text(#shorts))
+m.youtube.com##ytm-item-section-renderer:has(#video-title:has-text(#Shorts))
+m.youtube.com##ytm-item-section-renderer:has(#video-title:has-text(#short))
+m.youtube.com##ytm-item-section-renderer:has(#video-title:has-text(#Short))
+
+! Hide shorts button in the bottom navigation bar
+m.youtube.com##ytm-pivot-bar-item-renderer:has(.pivot-shorts)
+
+! Hide all videos with the shorts indicator on the thumbnail
+m.youtube.com##ytm-video-with-context-renderer:has([data-style="SHORTS"])
+
+! Hide shorts sections
+m.youtube.com##ytm-rich-section-renderer:has(ytm-reel-shelf-renderer:has(.reel-shelf-title-wrapper:has-text(Shorts)))
+m.youtube.com##ytm-reel-shelf-renderer.item:has(.reel-shelf-title-wrapper:has-text(Shorts))
+
+! Hide shorts tab on channel pages
+m.youtube.com##.single-column-browse-results-tabs>a:has-text(Shorts)
+#+end_src
+
+* Launch a virtual monitor with kwin_wayland
+#+begin_src sh
+export $(dbus-launch); kwin_wayland -s "wayland-1" --xwayland plasmashell
+#+end_src
+
+* dd iso file in USB device
+
+    dd bs=4M if=path/to/archlinux-version-x86_64.iso of=/dev/disk/by-id/usb-My_flash_drive conv=fsync oflag=direct status=progress
+
+* creating 7z encypted file
+#+begin_src sh
+s7z a \
+    -t7z -m0=lzma2 -mx=9 -mfb=64 \
+    -md=32m -ms=on -mhe=on -p'eat_my_shorts' \
+    archive.7z dir1
+#+end_src
+
+* IP camera as webcam
+#+begin_src sh
+sudo modprobe v4l2loopbak-dkms
+#+end_src
+
+* emacs server with systemd
+
+1. Configure the Wayland Environment for systemdYour Wayland compositor (e.g., Sway, Hyprland, GNOME, KDE Plasma)
+   must share its environment variables with systemd.
+   - For GNOME/KDE: This is usually handled automatically.
+   - For Sway/Hyprland: Ensure your compositor's configuration file runs the following command right at startup:bash
+     #+begin_src sh
+     systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESK
+     #+end_src
+   
+2. Create a systemd Drop-In FileInstead of editing the default service file directly,
+   use a systemd drop-in configuration to delay the Emacs daemon until your graphical session is ready.
+   Run the systemd edit command:
+   #+begin_src sh
+   systemctl --user edit emacs.service
+   #+end_src
+  
+   Paste the following configuration into the editor, then save and exit:
+   #+begin_src conf
+   After=graphical-session.target
+   Requisite=graphical-session.target
+
+   [Install]
+   WantedBy=graphical-session.target
+   #+end_src
+
+   Note: Using graphical-session.target ensures Emacs has access to your graphical clipboards, fonts, and window parameters right at launch.
+
+3. Enable and Start the ServiceReload systemd to register the configuration changes, then enable the user service:
+   #+begin_src sh
+   systemctl --user daemon-reload
+   systemctl --user enable --now emacs.service
+   #+end_src
+
+* TTY login
+1. Configure the TTY PAM StackFirst, instruct the text interface to capture your login password and pass it into the keyring daemon.
+   Open /etc/pam.d/login using sudo and update the file: 
+   #+begin_src conf
+   #%PAM-1.0
+   auth      required    pam_securetty.so
+   auth      requisite   pam_nologin.so
+   auth      include     system-local-login
+   #+end_src
+
+2. Add this at the exact end of the 'auth' section:
+   #+begin_src conf
+   auth      optional    pam_gnome_keyring.so
+   account   include     system-local-login
+   session   include     system-local-login
+   #+end_src
+
+3. Add this at the exact end of the 'session' section:
+   #+begin_src conf
+   session   optional    pam_gnome_keyring.so auto_start
+   #+end_src

@@ -1,0 +1,8 @@
+--verbose
+--no-folding
+--target=~/.config/
+--ignore=.stowrc
+--ignore=README.md
+--ignore=unstow.sh
+--ignore=arch-install
+--ignore=no-stow
