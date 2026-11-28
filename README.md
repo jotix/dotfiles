@@ -2,6 +2,10 @@
 
 # some notes
 
+## packages to install
+
+    sudo dnf install nvim fastfetch eza qrencode zbar
+
 ## add to ~/.bashrc file
 
     # User specific aliases and functions
