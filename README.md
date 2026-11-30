@@ -4,7 +4,7 @@
 
 ## packages to install
 
-    sudo dnf install nvim fastfetch eza qrencode zbar
+    sudo dnf install neovim fastfetch eza lazygit qrencode zbar
 
 ## add to ~/.bashrc file
 
